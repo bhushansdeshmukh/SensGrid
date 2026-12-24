@@ -1,8 +1,6 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Azure.WebJobs;
-using Microsoft.Azure.WebJobs.Extensions.Http;
-using Microsoft.Extensions.Logging;
+using Microsoft.Azure.Functions.Worker;
 using Newtonsoft.Json;
 using SensGrid.src.Models;
 using SensGrid.src.Services;
@@ -20,10 +18,9 @@ namespace SensGrid.src.Functions
             this.usersService = usersService;
         }
 
-        [FunctionName("CreateUser")]
+        [Function("CreateUser")]
         public async Task<IActionResult> CreateUser(
-            [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "users")] HttpRequest req,
-            ILogger log)
+            [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "users")] HttpRequest req)
         {
             string requestBody = await new StreamReader(req.Body).ReadToEndAsync();
             var data = JsonConvert.DeserializeObject<LoginRequest>(requestBody);
@@ -44,10 +41,9 @@ namespace SensGrid.src.Functions
             });
         }
 
-        [FunctionName("Login")]
+        [Function("Login")]
         public async Task<IActionResult> Login(
-            [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "login")] HttpRequest req,
-            ILogger log)
+            [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "login")] HttpRequest req)
         {
             string requestBody = await new StreamReader(req.Body).ReadToEndAsync();
             var data = JsonConvert.DeserializeObject<LoginRequest>(requestBody);
