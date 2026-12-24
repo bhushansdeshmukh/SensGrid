@@ -1,33 +1,34 @@
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import type { RootState, AppDispatch } from '../store/store';
+import { fetchEmployees, deleteEmployeeThunk } from '../store/employeeSlice';
 import { useNavigate } from 'react-router-dom';
-
-type Employee = {
-    id: number;
-    firstName: string;
-    lastName: string;
-    email: string;
-    role: string;
-};
+import { clearToken } from "../store/authSlice";
 
 function EmployeeList() {
-    const [employees, setEmployees] = useState<Employee[]>([]);
+    const dispatch = useDispatch<AppDispatch>();
+    const { list, loading, error } = useSelector((state: RootState) => state.employees);
+
+    useEffect(() => {
+        dispatch(fetchEmployees());
+    }, [dispatch]);
+
     const navigate = useNavigate();
 
-    // useEffect = Page_Load / OnInit
-    useEffect(() => {
-        console.log("Component mounted: fetching employees...");
-        // Mock data for now
-        const mockData: Employee[] = [
-            { id: 1, firstName: 'John', lastName: 'Doe', email: 'john.doe@example.com', role: 'Software Engineer' },
-            { id: 2, firstName: 'Jane', lastName: 'Smith', email: 'jane.smith@example.com', role: 'Product Manager' },
-            { id: 3, firstName: 'Alice', lastName: 'Johnson', email: 'alice.johnson@example.com', role: 'Designer' }
-        ];
-        setEmployees(mockData);
-    }, []); // [] means this effect runs only once when the component mounts
+    if (loading) { return <p>Loading Employees...</p>; }
+    if (error) { return <p style={{ color: "red" }}>Error: {error}</p>; }
 
     return (
         <div>
+            {/* <button onClick={() => fetchData()}>Refresh</button> */}
             <h2>Employee List</h2>
+            <p>Total Employees: {list.length}</p>
+            <button onClick={() => navigate('/employees/add')}>Add New Employee</button>
+            <button onClick={() => {
+                dispatch(clearToken());
+                navigate('/');
+            }}>Logout</button>
+
             <table border={1}>
                 <thead>
                     <tr>
@@ -39,14 +40,16 @@ function EmployeeList() {
                     </tr>
                 </thead>
                 <tbody>
-                    {employees.map((emp) => (
+                    {list.map((emp) => (
                         <tr key={emp.id}>
                             <td>{emp.id}</td>
-                            <td>{emp.firstName} {emp.lastName}</td>
+                            <td>{emp.firstname} {emp.lastname}</td>
                             <td>{emp.email}</td>
                             <td>{emp.role}</td>
                             <td>
                                 <button onClick={() => navigate(`/employees/${emp.id}`)}>View</button>
+                                <button onClick={() => navigate(`/employees/${emp.id}/edit`)}>Edit</button>
+                                <button onClick={() => dispatch(deleteEmployeeThunk(emp.id))}>Delete</button>
                             </td>
                         </tr>
                     ))}

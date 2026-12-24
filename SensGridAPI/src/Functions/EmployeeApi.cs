@@ -1,11 +1,6 @@
-using LazyCache;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Azure.WebJobs;
-using Microsoft.Azure.WebJobs.Extensions.Http;
-using Microsoft.EntityFrameworkCore;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging;
+using Microsoft.Azure.Functions.Worker;
 using Newtonsoft.Json;
 using SensGrid.src.Entities;
 using SensGrid.src.Models;
@@ -19,28 +14,24 @@ namespace SensGrid.src.Functions
     public class EmployeeApi
     {
         private readonly EmployeesService employeesService;
-        private readonly ILogger<EmployeeApi> log;
 
-        public EmployeeApi(EmployeesService employeesService, ILogger<EmployeeApi> log)
+        public EmployeeApi(EmployeesService employeesService)
         {
             this.employeesService = employeesService;
-            this.log = log;
         }
 
-        [FunctionName("GetEmployees")]
+        [Function("GetEmployees")]
         public async Task<IActionResult> GetEmployees(
-            [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "employees")] HttpRequest req,
-            ILogger log)
+            [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "employees")] HttpRequest req)
         {
             var result = await employeesService.GetAllEmployees();
             return new OkObjectResult(result);
         }
 
-        [FunctionName("GetEmployeeById")]
+        [Function("GetEmployeeById")]
         public async Task<IActionResult> GetEmployeeById(
             [HttpTrigger(AuthorizationLevel.Anonymous, "get", Route = "employees/{id:int}")] HttpRequest req,
-            int id,
-            ILogger log)
+            int id)
         {
             var result = await employeesService.GetEmployeeById(id);
             if (result == null)
@@ -49,10 +40,9 @@ namespace SensGrid.src.Functions
             return new OkObjectResult(result);
         }
 
-        [FunctionName("CreateEmployee")]
+        [Function("CreateEmployee")]
         public async Task<IActionResult> CreateEmployee(
-            [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "employees")] HttpRequest req,
-            ILogger log)
+            [HttpTrigger(AuthorizationLevel.Anonymous, "post", Route = "employees")] HttpRequest req)
         {
             string requestBody = await new StreamReader(req.Body).ReadToEndAsync();
             var data = JsonConvert.DeserializeObject<EmployeeRequest>(requestBody);
@@ -92,11 +82,10 @@ namespace SensGrid.src.Functions
             return new OkObjectResult(created);
         }
 
-        [FunctionName("UpdateEmployee")]
+        [Function("UpdateEmployee")]
         public async Task<IActionResult> UpdateEmployee(
             [HttpTrigger(AuthorizationLevel.Anonymous, "put", Route = "employees/{id:int}")] HttpRequest req,
-            int id,
-            ILogger log)
+            int id)
         {
             string requestBody = await new StreamReader(req.Body).ReadToEndAsync();
             var data = JsonConvert.DeserializeObject<EmployeeRequest>(requestBody);
@@ -120,11 +109,10 @@ namespace SensGrid.src.Functions
             return new OkObjectResult(updated);
         }
 
-        [FunctionName("DeleteEmployee")]
+        [Function("DeleteEmployee")]
         public async Task<IActionResult> DeleteEmployee(
             [HttpTrigger(AuthorizationLevel.Anonymous, "delete", Route = "employees/{id:int}")] HttpRequest req,
-            int id,
-            ILogger log)
+            int id)
         {
             var deleted = await employeesService.DeleteEmployee(id);
             if (!deleted)

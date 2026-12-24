@@ -1,18 +1,29 @@
-import {useState} from 'react';
-import {useNavigate} from 'react-router-dom';
+import { useState } from 'react';
+import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import axios from 'axios';
+import type { AppDispatch } from '../store/store';
+import { setToken } from '../store/authSlice';
 
 function Login() {
+    const dispatch = useDispatch<AppDispatch>();
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
     const [rememberMe, setRememberMe] = useState(false);
     const navigate = useNavigate();
+    const API_URL = `${import.meta.env.VITE_API_BASE_URL}`;
 
     // Event handler for form submission
-    const handleSubmit = (event: React.FormEvent) => {
+    const handleSubmit = async (event: React.FormEvent) => {
         event.preventDefault(); // prevent page reload
-        // Perform login logic here
-        console.log('Login Submitted:', email, password, rememberMe);
-        navigate('/employees'); // Navigate to EmployeeList page after login
+        try {
+            const response = await axios.post(`${API_URL}/login`, { email, password });
+            const token = response.data.token;
+            dispatch(setToken(token));
+            navigate('/employees'); // Navigate to EmployeeList page after login
+        } catch (error) {
+            console.error('Login failed:', error);
+        }
     };
 
     return (
